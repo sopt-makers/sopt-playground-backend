@@ -279,6 +279,7 @@ const SopmodamAdmin = (() => {
             voteStartAt: value('voteStartAt'),
             voteEndAt: value('voteEndAt'),
             answerEndAt: value('answerEndAt'),
+            revealEndAt: value('revealEndAt'),
         };
     }
 
@@ -288,9 +289,11 @@ const SopmodamAdmin = (() => {
         form.elements.voteStartAt.value = toInputValue(round.voteStartAt);
         form.elements.voteEndAt.value = toInputValue(round.voteEndAt);
         form.elements.answerEndAt.value = toInputValue(round.answerEndAt);
+        form.elements.revealEndAt.value = toInputValue(round.revealEndAt);
         form.elements.eventName.dispatchEvent(new Event('input'));
     }
 
+    // 공개 마감은 비워 두면 null 로 보낸다. 회차 수정은 전체 덮어쓰기라 null 이면 공개 마감이 지워진다
     function toRoundRequest(fields) {
         return {
             generation: fields.generation,
@@ -298,11 +301,12 @@ const SopmodamAdmin = (() => {
             voteStartAt: toRequestValue(fields.voteStartAt),
             voteEndAt: toRequestValue(fields.voteEndAt),
             answerEndAt: toRequestValue(fields.answerEndAt),
+            revealEndAt: toRequestValue(fields.revealEndAt),
         };
     }
 
     // 회차 생성·수정 공통 검증. 서버 검증과 같은 규칙이며, 실패한 필드 이름과 메시지를 돌려준다
-    function validateRoundFields({ generation, eventName, voteStartAt, voteEndAt, answerEndAt }) {
+    function validateRoundFields({ generation, eventName, voteStartAt, voteEndAt, answerEndAt, revealEndAt }) {
         const errors = {};
         if (!Number.isInteger(generation) || generation <= 0) {
             errors.generation = '기수는 양수로 입력해 주세요.';
@@ -324,6 +328,9 @@ const SopmodamAdmin = (() => {
         }
         if (voteEndAt && answerEndAt && voteEndAt >= answerEndAt) {
             errors.answerEndAt = '답변 마감은 투표 마감보다 늦어야 해요.';
+        }
+        if (answerEndAt && revealEndAt && answerEndAt >= revealEndAt) {
+            errors.revealEndAt = '공개 마감은 답변 마감보다 늦어야 해요.';
         }
         return errors;
     }

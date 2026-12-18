@@ -27,12 +27,13 @@
                                     <th>주제</th>
                                     <th>단계</th>
                                     <th>투표 기간</th>
-                                    <th>답변 마감·공개</th>
+                                    <th>답변 마감·공개 시작</th>
+                                    <th>공개 마감</th>
                                 </tr>
                             </thead>
                             <tbody id="round-rows">
                                 <tr>
-                                    <td colspan="6" class="mds-empty">회차를 불러오는 중이에요.</td>
+                                    <td colspan="7" class="mds-empty">회차를 불러오는 중이에요.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -47,7 +48,7 @@
                 const rows = document.getElementById('round-rows');
 
                 function emptyRow(message) {
-                    return h('tr', {}, h('td', { className: 'mds-empty', text: message, attrs: { colspan: 6 } }));
+                    return h('tr', {}, h('td', { className: 'mds-empty', text: message, attrs: { colspan: 7 } }));
                 }
 
                 function roundRow(round) {
@@ -64,6 +65,7 @@
                             `~ ${formatDateTime(round.voteEndAt)}`,
                         ]),
                         h('td', { className: 'mds-cell-nowrap', text: formatDateTime(round.answerEndAt) }),
+                        h('td', { className: 'mds-cell-nowrap', text: formatDateTime(round.revealEndAt) }),
                     ]);
                 }
 
