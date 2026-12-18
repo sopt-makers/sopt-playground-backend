@@ -59,6 +59,7 @@ public class SopmodamAdminController {
             - 일정은 voteStartAt < voteEndAt < answerEndAt 순서여야 합니다. 모든 일시는 KST 이며 시작 포함·종료 미포함으로 판단합니다.
             - 마감 시각은 다음 날 00:00:00 으로 넣는 것을 권장합니다.
             - 다른 회차와 [voteStartAt, answerEndAt) 구간이 겹치면 409 입니다.
+            - revealEndAt(답변 공개 마감)은 선택입니다. 비우면 공개 마감이 없고, 값이 있으면 answerEndAt 보다 늦어야 합니다(400). 겹침 검사에는 쓰지 않습니다.
             - 질문은 2개 이상이어야 하고, 입력한 순서대로 등록됩니다.
             """
     )
@@ -77,6 +78,7 @@ public class SopmodamAdminController {
         description = """
             모든 회차를 투표 시작 시각(voteStartAt) 내림차순으로 조회합니다. 페이지네이션은 없습니다.
             - phase: SCHEDULED(투표 시작 전) / VOTING / ANSWERING / REVEALED. 다음 회차가 시작된 지난 회차도 REVEALED 입니다.
+            - revealEndAt: 답변 공개 마감 시각. 공개 마감이 없으면 null 입니다. 공개 마감이 지나도 phase 는 REVEALED 입니다.
             """
     )
     @GetMapping("/rounds")
@@ -93,6 +95,7 @@ public class SopmodamAdminController {
         description = """
             회차 정보와 질문별 득표수를 조회합니다.
             - phase: SCHEDULED(투표 시작 전) / VOTING / ANSWERING / REVEALED
+            - revealEndAt: 답변 공개 마감 시각. 공개 마감이 없으면 null 입니다. 공개 마감이 지나도 phase 는 REVEALED 입니다.
             - 투표 종료 후 미선정 상태이면 단독 최다 득표 질문을 자동 선정하여 저장합니다.
             - needsSelection: 투표 종료 후 자동 선정을 거쳐도 최종 질문이 없으면 true 입니다. 최종 질문을 직접 지정해야 합니다.
             - questions 는 등록 순서(questionId 오름차순)입니다.
@@ -186,6 +189,8 @@ public class SopmodamAdminController {
             - 모든 필드를 덮어씁니다. 바꾸지 않을 필드도 기존 값을 그대로 보내야 합니다.
             - 회차 생성과 같은 일정 순서 검증(400)과 겹침 검사(409)를 합니다. 수정하는 회차 자신과는 겹침 검사를 하지 않습니다.
             - 투표가 시작된 뒤에는 voteStartAt, 투표가 끝난 뒤에는 voteEndAt 을 바꿀 수 없습니다(400).
+            - revealEndAt(답변 공개 마감)은 선택입니다. 값이 있으면 answerEndAt 보다 늦어야 합니다(400). 보내지 않으면 공개 마감이 지워집니다.
+              단계와 관계없이 바꿀 수 있어, 공개가 끝난 회차의 공개를 다시 열거나 지난 시각으로 바로 닫을 수 있습니다.
             """
     )
     @PutMapping("/rounds/{roundId}")

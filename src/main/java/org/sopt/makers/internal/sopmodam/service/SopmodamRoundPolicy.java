@@ -17,6 +17,13 @@ public class SopmodamRoundPolicy {
         }
     }
 
+    // 공개 마감은 선택값이다. 값이 있으면 공개 기간 [답변 마감, 공개 마감) 이 비어 있으면 안 된다
+    public void validateRevealEnd(LocalDateTime answerEndAt, LocalDateTime revealEndAt) {
+        if (revealEndAt != null && !answerEndAt.isBefore(revealEndAt)) {
+            throw new BadRequestException("답변 공개 마감은 답변 마감보다 늦어야 합니다.");
+        }
+    }
+
     public void validateAnsweringPhase(SopmodamRound round, LocalDateTime now) {
         if (SopmodamPhase.of(round, now) != SopmodamPhase.ANSWERING) {
             throw new BadRequestException("답변 모집 기간이 아닙니다.");
