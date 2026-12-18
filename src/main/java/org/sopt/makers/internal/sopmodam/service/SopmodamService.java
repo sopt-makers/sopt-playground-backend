@@ -54,7 +54,7 @@ public class SopmodamService {
 
     private final ZoneId KST = ZoneId.of("Asia/Seoul");
 
-    // 보여줄 카드가 없으면 비어 있다. 현재 회차가 없거나, 카드를 보여주지 않는 사용자이거나, 최종 질문이 정해지지 않은 경우다
+    // 보여줄 카드가 없으면 비어 있다. 현재 회차가 없거나, 답변 공개가 끝났거나, 카드를 보여주지 않는 사용자이거나, 최종 질문이 정해지지 않은 경우다
     public Optional<SopmodamCurrentCardResponse> getCurrentCard(Long userId) {
         LocalDateTime now = LocalDateTime.now(KST);
         Optional<SopmodamRound> currentRound = roundRetriever.findCurrentRound(now);
@@ -63,6 +63,10 @@ public class SopmodamService {
         }
         SopmodamRound round = currentRound.get();
         SopmodamPhase phase = SopmodamPhase.of(round, now);
+        // 공개가 끝난 회차는 사용자 유형과 관계없이 카드가 없으므로 Platform 을 부르기 전에 끝낸다
+        if (round.isRevealEnded(now)) {
+            return Optional.empty();
+        }
 
         InternalUserDetails user = platformService.getInternalUser(userId);
         SopmodamMemberType memberType = memberPolicy.resolveType(user, round.getGeneration());
@@ -114,12 +118,16 @@ public class SopmodamService {
         );
     }
 
-    public SopmodamAnswerListResponse getAnswers(Long roundId) {
+    // 답변 공개가 끝났으면 비어 있다. 최종 질문 자동 선정과 Platform 호출 전에 끝낸다
+    public Optional<SopmodamAnswerListResponse> getAnswers(Long roundId) {
         LocalDateTime now = LocalDateTime.now(KST);
         SopmodamRound round = roundRetriever.findRoundById(roundId);
 
         if (SopmodamPhase.of(round, now) != SopmodamPhase.REVEALED) {
             throw new BadRequestException("아직 공개되지 않은 답변입니다.");
+        }
+        if (round.isRevealEnded(now)) {
+            return Optional.empty();
         }
 
         round = roundModifier.selectFinalQuestionIfAbsent(round, now);
@@ -135,13 +143,13 @@ public class SopmodamService {
             .map(a -> SopmodamAnswerItemResponse.of(a, userMap.get(a.getMember().getId())))
             .toList();
 
-        return new SopmodamAnswerListResponse(
+        return Optional.of(new SopmodamAnswerListResponse(
             round.getId(),
             round.getEventName(),
             SopmodamQuestionResponse.from(selectedQuestion),
             answers.size(),
             answerItems
-        );
+        ));
     }
 
     public SopmodamVoteResponse vote(Long userId, Long roundId, Long questionId) {

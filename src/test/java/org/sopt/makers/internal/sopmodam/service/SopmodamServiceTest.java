@@ -1073,7 +1073,7 @@ class SopmodamServiceTest {
 		when(answerRepository.findAllByRoundIdOrderByUpdatedAtAscIdAsc(ROUND_ID)).thenReturn(List.of());
 		when(platformService.getInternalUserDetailsMap(List.of())).thenReturn(Map.of());
 
-		SopmodamAnswerListResponse response = sopmodamService.getAnswers(ROUND_ID);
+		SopmodamAnswerListResponse response = sopmodamService.getAnswers(ROUND_ID).orElseThrow();
 
 		assertThat(response.question()).isEqualTo(new SopmodamQuestionResponse(10L, "선정된 질문"));
 		verify(questionRepository, never()).findAllByRoundIdOrderByIdAsc(anyLong());
