@@ -61,7 +61,7 @@ class SopmodamAdminRequestTest {
 	@DisplayName("회차 생성 요청은 회차 주제와 각 질문의 앞뒤 공백을 제거한다")
 	void 회차_생성_앞뒤_공백_제거() {
 		SopmodamRoundCreateRequest request = new SopmodamRoundCreateRequest(
-			37, " SOPT 첫 협업 ", voteStartAt, voteEndAt, answerEndAt, List.of(" 질문 1", "질문 2 ")
+			37, " SOPT 첫 협업 ", voteStartAt, voteEndAt, answerEndAt, null, List.of(" 질문 1", "질문 2 ")
 		);
 
 		assertThat(request.eventName()).isEqualTo("SOPT 첫 협업");
@@ -72,7 +72,7 @@ class SopmodamAdminRequestTest {
 	@DisplayName("회차 수정 요청은 회차 주제의 앞뒤 공백을 제거한다")
 	void 회차_수정_앞뒤_공백_제거() {
 		SopmodamRoundUpdateRequest request = new SopmodamRoundUpdateRequest(
-			37, " SOPT 첫 협업 ", voteStartAt, voteEndAt, answerEndAt
+			37, " SOPT 첫 협업 ", voteStartAt, voteEndAt, answerEndAt, null
 		);
 
 		assertThat(request.eventName()).isEqualTo("SOPT 첫 협업");

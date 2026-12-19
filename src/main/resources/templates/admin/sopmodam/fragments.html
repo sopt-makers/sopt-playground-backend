@@ -46,13 +46,21 @@
             <div class="mds-field-helper-row"><span class="mds-field-helper"></span></div>
         </div>
         <div class="mds-field" data-field="answerEndAt">
-            <label class="mds-field-label" for="answerEndAt">답변 마감·공개<span class="mds-field-required">*</span></label>
+            <label class="mds-field-label" for="answerEndAt">답변 마감·공개 시작<span class="mds-field-required">*</span></label>
             <input class="mds-input" id="answerEndAt" name="answerEndAt" type="datetime-local" step="60">
             <div class="mds-field-helper-row"><span class="mds-field-helper"></span></div>
+        </div>
+        <div class="mds-field" data-field="revealEndAt">
+            <label class="mds-field-label" for="revealEndAt">답변 공개 마감</label>
+            <input class="mds-input" id="revealEndAt" name="revealEndAt" type="datetime-local" step="60">
+            <div class="mds-field-helper-row">
+                <span class="mds-field-helper">비워 두면 공개 마감 없이 계속 공개돼요.</span>
+            </div>
         </div>
     </div>
     <p class="mds-form-note">
         모든 시각은 KST예요. 시작 시각은 포함하고 마감 시각은 포함하지 않아요. 14일까지 받으려면 마감을 15일 00:00으로 넣어 주세요.<br>
+        답변 공개 마감은 답변 마감보다 늦어야 해요. 공개 마감이 지나면 홈 카드와 공개 답변 목록이 사용자에게 보이지 않아요.<br>
         다른 회차와 투표 시작부터 답변 마감까지의 기간이 겹치면 저장할 수 없어요.
     </p>
 </th:block>

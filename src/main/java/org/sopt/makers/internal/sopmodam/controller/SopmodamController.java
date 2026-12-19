@@ -54,6 +54,7 @@ public class SopmodamController {
             - canAnswer 는 답변 모집 단계의 활동 OB·명예기수이면 true 입니다. 이미 답변했어도 수정할 수 있으므로 true 입니다.
             - 보여줄 카드가 없으면 204 입니다.
               - 현재 회차가 없는 경우
+              - 현재 회차의 답변 공개 마감 시각(revealEndAt)이 지난 경우
               - VOTING 단계의 명예기수, 회차 기수보다 뒤 기수인 회원
               - VOTING 이후 단계인데 최종 질문이 정해지지 않은 경우
             """
@@ -91,6 +92,7 @@ public class SopmodamController {
             해당 회차의 공개된 답변 목록을 전체 조회합니다.
             - 최종 질문은 회차에 저장된 질문 ID로 조회합니다. 미선정이면 단독 최다 득표 질문을 자동 선정하여 저장합니다.
             - REVEALED 단계에서만 조회 가능합니다. 그 외 phase는 400입니다.
+            - 답변 공개 마감 시각(revealEndAt)이 지났으면 204 입니다. 공개 마감이 없는 회차는 계속 조회할 수 있습니다.
             - 로그인한 사용자라면 유형 무관 조회 가능합니다.
             - answers는 updatedAt 오름차순, 동일하면 answerId 오름차순으로 정렬됩니다.
             - writer.generation·part는 작성자의 가장 최근 SOPT·Makers 활동 기준입니다.
@@ -102,7 +104,9 @@ public class SopmodamController {
         @PathVariable("roundId") Long roundId,
         @Parameter(hidden = true) @AuthenticationPrincipal Long userId
     ) {
-        return ResponseEntity.status(HttpStatus.OK).body(sopmodamService.getAnswers(roundId));
+        return sopmodamService.getAnswers(roundId)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @Operation(

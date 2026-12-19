@@ -29,9 +29,12 @@ public record SopmodamRoundCreateRequest(
     @NotNull(message = "필요한 값이 없습니다")
     LocalDateTime voteEndAt,
 
-    @Schema(required = true, description = "답변 모집 마감 시각이자 공개 시각 (KST)", example = "2026-11-05T00:00:00")
+    @Schema(required = true, description = "답변 모집 마감 시각이자 공개 시작 시각 (KST)", example = "2026-11-05T00:00:00")
     @NotNull(message = "필요한 값이 없습니다")
     LocalDateTime answerEndAt,
+
+    @Schema(description = "답변 공개 마감 시각 (KST). 선택. 비우면 공개 마감 없음. answerEndAt 보다 늦어야 함", example = "2026-11-20T00:00:00")
+    LocalDateTime revealEndAt,
 
     @Schema(required = true, description = "투표 후보 질문. 2개 이상, 각 항목은 255자 이하. 앞뒤 공백은 제거하고 저장")
     @NotNull(message = "필요한 값이 없습니다")

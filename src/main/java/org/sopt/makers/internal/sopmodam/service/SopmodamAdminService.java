@@ -58,6 +58,7 @@ public class SopmodamAdminService {
     public SopmodamRoundDetailResponse createRound(SopmodamRoundCreateRequest request) {
         LocalDateTime now = LocalDateTime.now(KST);
         roundPolicy.validateScheduleOrder(request.voteStartAt(), request.voteEndAt(), request.answerEndAt());
+        roundPolicy.validateRevealEnd(request.answerEndAt(), request.revealEndAt());
         roundRetriever.validateNotOverlapping(request.voteStartAt(), request.answerEndAt());
 
         SopmodamRound round = roundModifier.createRound(
@@ -65,7 +66,8 @@ public class SopmodamAdminService {
             request.eventName(),
             request.voteStartAt(),
             request.voteEndAt(),
-            request.answerEndAt()
+            request.answerEndAt(),
+            request.revealEndAt()
         );
         questionModifier.createQuestions(round, request.questions());
         return buildRoundDetail(round, now);
@@ -116,6 +118,7 @@ public class SopmodamAdminService {
         LocalDateTime now = LocalDateTime.now(KST);
         SopmodamRound round = roundRetriever.findRoundById(roundId);
         roundPolicy.validateScheduleOrder(request.voteStartAt(), request.voteEndAt(), request.answerEndAt());
+        roundPolicy.validateRevealEnd(request.answerEndAt(), request.revealEndAt());
         roundPolicy.validateScheduleChange(round, request.voteStartAt(), request.voteEndAt(), now);
         roundRetriever.validateNotOverlapping(roundId, request.voteStartAt(), request.answerEndAt());
 
@@ -125,7 +128,8 @@ public class SopmodamAdminService {
             request.eventName(),
             request.voteStartAt(),
             request.voteEndAt(),
-            request.answerEndAt()
+            request.answerEndAt(),
+            request.revealEndAt()
         );
         return buildRoundDetail(round, now);
     }

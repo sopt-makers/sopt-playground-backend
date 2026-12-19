@@ -12,7 +12,8 @@ public record SopmodamRoundSummaryResponse(
     SopmodamPhase phase,
     LocalDateTime voteStartAt,
     LocalDateTime voteEndAt,
-    LocalDateTime answerEndAt
+    LocalDateTime answerEndAt,
+    LocalDateTime revealEndAt
 ) {
     public static SopmodamRoundSummaryResponse of(SopmodamRound round, SopmodamPhase phase) {
         return new SopmodamRoundSummaryResponse(
@@ -22,7 +23,8 @@ public record SopmodamRoundSummaryResponse(
             phase,
             round.getVoteStartAt(),
             round.getVoteEndAt(),
-            round.getAnswerEndAt()
+            round.getAnswerEndAt(),
+            round.getRevealEndAt()
         );
     }
 }
