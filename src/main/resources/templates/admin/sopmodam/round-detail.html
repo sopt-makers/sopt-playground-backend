@@ -132,7 +132,8 @@
                         infoItem('기수', `${round.generation}기`),
                         infoItem('투표 시작', formatDateTime(round.voteStartAt)),
                         infoItem('투표 마감', formatDateTime(round.voteEndAt)),
-                        infoItem('답변 마감·공개', formatDateTime(round.answerEndAt)),
+                        infoItem('답변 마감·공개 시작', formatDateTime(round.answerEndAt)),
+                        infoItem('답변 공개 마감', round.revealEndAt ? formatDateTime(round.revealEndAt) : '마감 없음'),
                         infoItem('총 투표 수', `${round.totalVoteCount}표`),
                         infoItem('답변 수', `${round.answerCount}개`),
                     );

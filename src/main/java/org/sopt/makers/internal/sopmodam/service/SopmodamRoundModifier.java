@@ -48,7 +48,8 @@ public class SopmodamRoundModifier {
         String eventName,
         LocalDateTime voteStartAt,
         LocalDateTime voteEndAt,
-        LocalDateTime answerEndAt
+        LocalDateTime answerEndAt,
+        LocalDateTime revealEndAt
     ) {
         return roundRepository.save(SopmodamRound.builder()
             .generation(generation)
@@ -56,6 +57,7 @@ public class SopmodamRoundModifier {
             .voteStartAt(voteStartAt)
             .voteEndAt(voteEndAt)
             .answerEndAt(answerEndAt)
+            .revealEndAt(revealEndAt)
             .build());
     }
 
@@ -70,9 +72,10 @@ public class SopmodamRoundModifier {
         String eventName,
         LocalDateTime voteStartAt,
         LocalDateTime voteEndAt,
-        LocalDateTime answerEndAt
+        LocalDateTime answerEndAt,
+        LocalDateTime revealEndAt
     ) {
-        round.updateRound(generation, eventName, voteStartAt, voteEndAt, answerEndAt);
+        round.updateRound(generation, eventName, voteStartAt, voteEndAt, answerEndAt, revealEndAt);
         roundRepository.save(round);
     }
 }
