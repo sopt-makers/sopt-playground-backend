@@ -9,8 +9,11 @@ services:
     environment:
       - TZ=Asia/Seoul
       - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SPRING_CONFIG_ADDITIONAL_LOCATION=file:/app/config/
     volumes:
       - /home/ubuntu/playground/logs:/app/logs
+      - /home/ubuntu/playground/config:/app/config:ro
+      - /home/ubuntu/playground/secrets:/app/secrets:ro
     networks:
       - default
     depends_on:
@@ -25,8 +28,11 @@ services:
     environment:
       - TZ=Asia/Seoul
       - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SPRING_CONFIG_ADDITIONAL_LOCATION=file:/app/config/
     volumes:
       - /home/ubuntu/playground/logs:/app/logs
+      - /home/ubuntu/playground/config:/app/config:ro
+      - /home/ubuntu/playground/secrets:/app/secrets:ro
     networks:
       - default
     depends_on:
