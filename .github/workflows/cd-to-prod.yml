@@ -50,7 +50,7 @@ jobs:
           aws-region: ap-northeast-2
 
       - name: 'Build with Gradle'
-        run:
+        run: |
           chmod +x ./gradlew
           ./gradlew clean bootJar -x test
         shell: bash
