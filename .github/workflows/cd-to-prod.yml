@@ -49,6 +49,18 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY__TEAM_PLAYGROUND }}
           aws-region: ap-northeast-2
 
+      - name: 'Get application.yml from AWS S3'
+        run: |
+          aws s3 cp \
+            --region ap-northeast-2 \
+            s3://sopt-makers-internal/prod/deploy/application-prod.yml src/main/resources/application.yml
+
+      - name: 'Get key from AWS S3'
+        run: |
+          aws s3 cp \
+            --region ap-northeast-2 \
+            s3://sopt-makers-internal/prod/deploy/${{ secrets.APPLE_KEY }} src/main/resources/static/${{ secrets.APPLE_KEY }}
+
       - name: 'Build with Gradle'
         run: |
           chmod +x ./gradlew
@@ -94,25 +106,16 @@ jobs:
         uses: appleboy/ssh-action@master
         env:
           PLAYGROUND_ECR_REPO: ${{ env.PLAYGROUND_ECR_REPO }}
-          ECR_HOST: ${{ env.ECR_HOST }}
           SPRING_PROFILES_ACTIVE: ${{ env.SPRING_PROFILES_ACTIVE }}
-          APPLE_KEY: ${{ secrets.APPLE_KEY }}
         with:
           host: ${{ secrets.PROD_RELEASE_SERVER_IP }}
           username: ${{ secrets.RELEASE_SERVER_USER }}
           key: ${{ secrets.PROD_RELEASE_SERVER_KEY }}
-          envs: PLAYGROUND_ECR_REPO,ECR_HOST,SPRING_PROFILES_ACTIVE,APPLE_KEY
+          envs: PLAYGROUND_ECR_REPO,SPRING_PROFILES_ACTIVE
           script: |
-            # ECR 로그인
-            aws ecr-public get-login-password --region us-east-1 | sudo docker login --username AWS --password-stdin $ECR_HOST
-
-            # S3에서 설정 파일과 키를 EC2 로컬 경로로 다운로드 (이미지에 포함되지 않음)
-            mkdir -p ~/playground/config ~/playground/secrets
-            aws s3 cp --region ap-northeast-2 s3://sopt-makers-internal/prod/deploy/application-prod.yml ~/playground/config/application-prod.yml
-            aws s3 cp --region ap-northeast-2 s3://sopt-makers-internal/prod/deploy/$APPLE_KEY ~/playground/secrets/$APPLE_KEY
-
-            # 배포
             cd ~/playground
+            echo "PLAYGROUND_ECR_REPO=$PLAYGROUND_ECR_REPO"
+            echo "SPRING_PROFILES_ACTIVE=$SPRING_PROFILES_ACTIVE"
             sudo docker pull "$PLAYGROUND_ECR_REPO"
             sudo chmod +x ./scripts/*.sh
             ./scripts/deploy.sh
